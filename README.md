@@ -17,7 +17,7 @@ Everything happens **locally in the browser** — no backend required.
 
 ## 🚀 Features
 
-### 📁 Excel Upload
+### 📁 Excel Upload.
 - Upload any `.xlsx` file structured like your course evaluation.
 - The file is **never stored** — only processed in browser memory.
 
