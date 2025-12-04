@@ -2,6 +2,7 @@ import { useState } from "react";
 import * as XLSX from "xlsx";
 import type { Question } from "./types";
 import QuestionCard from "./components/QuestionCard";
+import { detectQuestionType } from "./utils/detectQuestionType";
 
 export default function App() {
   const [courseName, setCourseName] = useState("");
@@ -16,29 +17,22 @@ export default function App() {
     const sheet = workbook.Sheets[workbook.SheetNames[0]];
     const raw = XLSX.utils.sheet_to_json<any[]>(sheet, { header: 1 });
 
+    // Row 1 = course name
     setCourseName(raw[0][0] || "Course Dashboard");
 
     const questionHeaders = raw[1];
     const responseRows = raw.slice(2);
 
+    // 🔥 Detect question types dynamically
     const parsed: Question[] = questionHeaders.map(
       (question: string, col: number) => {
         const answers = responseRows.map((r) =>
           String(r[col] ?? "").trim()
         );
 
-        let type: Question["type"] = "text";
+        const type = detectQuestionType(answers);
 
-        if (col >= 0 && col <= 8) type = "likert";
-        else if (col === 9) type = "difficulty";
-        else if (col >= 10 && col <= 11) type = "range";
-        else if (col >= 12 && col <= 15) type = "text";
-
-        return {
-          question,
-          answers,
-          type,
-        };
+        return { question, answers, type };
       }
     );
 
