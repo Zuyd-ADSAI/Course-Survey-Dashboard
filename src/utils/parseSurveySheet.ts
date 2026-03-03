@@ -40,7 +40,7 @@ export function parseSurveySheet(
         .trim();
 
     // ==========================
-    // ✅ Q01 → each column separate (Likert numeric)
+    // ✅ Q01 → always Likert
     // ==========================
     if (questionNumber === 1) {
       const questionText = optionLabel ?? cleanLabel(rawKey);
@@ -52,7 +52,7 @@ export function parseSurveySheet(
       questions.push({
         question: questionText,
         answers,
-        type: detectQuestionType(answers), // no option labels
+        type: "likert", // ← explicit, deterministic
       });
 
       return;
