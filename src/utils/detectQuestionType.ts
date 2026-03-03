@@ -3,14 +3,6 @@ export function detectQuestionType(
   optionLabels?: string[]
 ): "likert" | "difficulty" | "range" | "text" {
 
-  const LIKERT = [
-    "strongly agree",
-    "agree",
-    "neutral",
-    "disagree",
-    "strongly disagree",
-  ];
-
   const DIFFICULTY = [
     "much too easy",
     "somewhat easy",
@@ -22,7 +14,7 @@ export function detectQuestionType(
   const RANGES = ["1-5", "5-10", "10-15", "15+"];
 
   // -----------------------------
-  // 1️⃣ If grouped question → detect from header labels
+  // 1️⃣ Grouped questions → detect from header labels
   // -----------------------------
   if (optionLabels && optionLabels.length > 1) {
     const normalized = optionLabels.map(l =>
@@ -39,26 +31,21 @@ export function detectQuestionType(
   }
 
   // -----------------------------
-  // 2️⃣ Numeric Likert (Q01)
+  // 2️⃣ Likert numeric detection
   // -----------------------------
   const cleaned = rawAnswers
     .map(a => String(a).trim())
-    .filter(a =>
-      a &&
-      a !== "-" &&
-      a !== "/" &&
-      a.toLowerCase() !== "n/a"
-    );
+    .filter(a => a && a !== "-" && a !== "/" && a.toLowerCase() !== "n/a");
 
-  if (cleaned.length === 0) return "text";
+  if (cleaned.length > 0) {
+    const allLikertNumbers = cleaned.every(a => {
+      const num = Number(a);
+      return !isNaN(num) && num >= 1 && num <= 5;
+    });
 
-  const numericCount = cleaned.filter(a => {
-    const num = Number(a);
-    return !isNaN(num) && num >= 1 && num <= 5;
-  }).length;
-
-  if (numericCount > cleaned.length * 0.6) {
-    return "likert";
+    if (allLikertNumbers) {
+      return "likert";
+    }
   }
 
   // -----------------------------
