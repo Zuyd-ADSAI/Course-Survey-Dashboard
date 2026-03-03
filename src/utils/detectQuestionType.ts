@@ -1,6 +1,8 @@
-export function detectQuestionType(rawAnswers: string[]): 
-  "likert" | "difficulty" | "range" | "text"
-{
+export function detectQuestionType(
+  rawAnswers: string[],
+  optionLabels?: string[]
+): "likert" | "difficulty" | "range" | "text" {
+
   const LIKERT = [
     "strongly agree",
     "agree",
@@ -17,43 +19,50 @@ export function detectQuestionType(rawAnswers: string[]):
     "too challenging",
   ];
 
-    const RANGES = ["1-5", "5-10", "10-15", "15+"];
+  const RANGES = ["1-5", "5-10", "10-15", "15+"];
 
-  // Filter meaningful answers
-  const answers = rawAnswers
-    .map(a => a.toLowerCase().trim())
+  // -----------------------------
+  // 1️⃣ If grouped question → detect from header labels
+  // -----------------------------
+  if (optionLabels && optionLabels.length > 1) {
+    const normalized = optionLabels.map(l =>
+      l.toLowerCase().trim()
+    );
+
+    if (normalized.every(l => DIFFICULTY.includes(l))) {
+      return "difficulty";
+    }
+
+    if (normalized.every(l => RANGES.includes(l))) {
+      return "range";
+    }
+  }
+
+  // -----------------------------
+  // 2️⃣ Numeric Likert (Q01)
+  // -----------------------------
+  const cleaned = rawAnswers
+    .map(a => String(a).trim())
     .filter(a =>
       a &&
       a !== "-" &&
       a !== "/" &&
-      a !== "n/a" &&
-      a !== "no" &&
-      a !== "none"
+      a.toLowerCase() !== "n/a"
     );
 
-  if (answers.length === 0) return "text";
+  if (cleaned.length === 0) return "text";
 
-  // Likert detection
-  const likertCount = answers.filter(a => 
-    LIKERT.includes(a)
-  ).length;
+  const numericCount = cleaned.filter(a => {
+    const num = Number(a);
+    return !isNaN(num) && num >= 1 && num <= 5;
+  }).length;
 
-  if (likertCount > answers.length * 0.6) return "likert";
+  if (numericCount > cleaned.length * 0.6) {
+    return "likert";
+  }
 
-  // Difficulty detection
-  const diffCount = answers.filter(a => 
-    DIFFICULTY.includes(a)
-  ).length;
-
-  if (diffCount > answers.length * 0.6) return "difficulty";
-
-  // Range detection
-  const rangeCount = answers.filter(a =>
-    RANGES.includes(a)
-  ).length;
-
-  if (rangeCount > answers.length * 0.8) return "range";
-
-  // default
+  // -----------------------------
+  // 3️⃣ Default
+  // -----------------------------
   return "text";
 }
